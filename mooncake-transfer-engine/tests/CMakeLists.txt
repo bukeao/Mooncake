@@ -483,15 +483,14 @@ if(USE_INTRA_NVLINK
    AND NOT BUILD_SHARED_LIBS)
   add_executable(intranode_nvlink_remap_test
                  ${WORKSPACE}/intranode_nvlink_remap_test.cpp)
-  target_link_libraries(intranode_nvlink_remap_test
-                        PUBLIC transfer_engine gtest gtest_main)
+  target_link_libraries(intranode_nvlink_remap_test PUBLIC transfer_engine
+                                                           gtest gtest_main)
   foreach(cuda_symbol cudaGetDevice cudaSetDevice cudaIpcOpenMemHandle
-                     cudaIpcCloseMemHandle)
+                      cudaIpcCloseMemHandle)
     target_link_options(intranode_nvlink_remap_test PRIVATE
                         "-Wl,--wrap=${cuda_symbol}")
   endforeach()
-  add_test(NAME intranode_nvlink_remap_test
-           COMMAND intranode_nvlink_remap_test)
+  add_test(NAME intranode_nvlink_remap_test COMMAND intranode_nvlink_remap_test)
 endif()
 
 if(USE_HIP)
@@ -926,4 +925,11 @@ if(USE_CUDA OR USE_HIP)
                                                        gtest_main)
   add_test(NAME rdma_local_nic_gpu_test COMMAND rdma_local_nic_gpu_test)
   set_tests_properties(rdma_local_nic_gpu_test PROPERTIES LABELS "rdma;gpu")
+endif()
+
+if(WITH_TOKENSPEED_C_API)
+  add_executable(tokenspeed_c_api_test ${WORKSPACE}/tokenspeed_c_api_test.cpp)
+  target_link_libraries(tokenspeed_c_api_test PRIVATE tokenspeed_transfer_engine
+                                                      gtest gtest_main pthread)
+  add_test(NAME tokenspeed_c_api_test COMMAND tokenspeed_c_api_test)
 endif()
